@@ -114,29 +114,55 @@ test('watch depth limits directory traversal', async (t) => {
 });
 
 test('watch discovers new directories and handles add, change, and unlink', {timeout: 10000}, async (t) => {
-    const {file, write, start} = await fixture(t);
+    class WatchingSession extends Session {
+        public override async start(): Promise<void> {
+            await super.start();
+            const watcher = this.watcher;
+            assert.ok(watcher);
+            let observed = false;
+            const onRaw = (_event: string, name: string | null) => {
+                if (name && path.basename(name) === '.watch-ready') observed = true;
+            };
+            watcher.on('raw', onRaw);
+            const deadline = Date.now() + 5000;
+            try {
+                // ready marks the initial scan, but macOS can drop the first native callbacks.
+                // Acknowledge a real event before making the directory transition under test.
+                let sequence = 0;
+                while (!observed) {
+                    assert.ok(Date.now() < deadline, 'Timed out waiting for native watch readiness');
+                    await fs.promises.writeFile(file('.watch-ready'), String(sequence++));
+                    await delay(20);
+                }
+            } finally {
+                watcher.removeListener('raw', onRaw);
+                await fs.promises.rm(file('.watch-ready'), {force: true});
+            }
+        }
+    }
+    const {file, write, start} = await fixture(t, WatchingSession);
     await start({include: file('future/**/*.css'), watch: true});
     const generated = file('future/deep/new.css.js');
-    const waitFor = async (ready: () => Promise<boolean>) => {
+    const waitFor = async (description: string, ready: () => Promise<boolean>) => {
         const deadline = Date.now() + 5000;
         while (Date.now() < deadline) {
             if (await ready()) return;
             await delay(20);
         }
-        assert.fail('Timed out waiting for the generated module');
+        assert.fail(`Timed out waiting for ${description}`);
     };
     const hasColor = async (color: string) => fs.existsSync(generated)
         && (await fs.promises.readFile(generated, 'utf8')).includes(`color:${color}`);
     await write('staged/deep/new.css');
     await fs.promises.rename(file('staged'), file('future'));
-    await waitFor(() => hasColor('red'));
+    await waitFor('the moved directory to be discovered', () => hasColor('red'));
     await write('future/deep/second.css', '.second{color:purple}');
-    await waitFor(async () => fs.existsSync(file('future/deep/second.css.js'))
+    await waitFor('a file added to the new directory', async () => fs.existsSync(file('future/deep/second.css.js'))
         && (await fs.promises.readFile(file('future/deep/second.css.js'), 'utf8')).includes('color:purple'));
     await write('future/deep/new.css', '.foo{color:blue}');
-    await waitFor(() => hasColor('blue'));
+    await waitFor('the changed CSS module', () => hasColor('blue'));
     await fs.promises.unlink(file('future/deep/new.css'));
-    await waitFor(async () => !fs.existsSync(generated));
+    await waitFor('the unlinked CSS module to be removed', async () => !fs.existsSync(generated));
 });
 
 test('depth stays relative to each include root when a directory is created later', {timeout: 10000}, async (t) => {
