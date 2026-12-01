@@ -3,6 +3,8 @@
     "compilerOptions": {
         "target": "es2017",
         "module": "esnext",
+        "moduleResolution": "bundler",
+        "rootDir": "./src/helper",
         "declaration": false,
         "sourceMap": false,
         "outDir": "./lib/helper"
