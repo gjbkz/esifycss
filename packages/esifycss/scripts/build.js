@@ -10,7 +10,8 @@ const run = (file, args = []) => {
     if (result.error) throw result.error;
     if (result.status !== 0) process.exit(result.status || 1);
 };
-const tsc = require.resolve('typescript/bin/tsc');
+const typescriptPackage = require.resolve('typescript/package.json');
+const tsc = path.resolve(path.dirname(typescriptPackage), require(typescriptPackage).bin.tsc);
 fs.rmSync('lib', {recursive: true, force: true});
 for (const name of fs.readdirSync('src/helper')) {
     if (name.endsWith('.js')) fs.rmSync(path.join('src/helper', name));

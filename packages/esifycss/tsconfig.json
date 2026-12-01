@@ -1,11 +1,12 @@
 {
     "compilerOptions": {
         "target": "esnext",
-        "module": "commonjs",
-        "moduleResolution": "node",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
         "allowJs": true,
         "resolveJsonModule": true,
         "strict": true,
+        "types": ["node"],
         "removeComments": true,
         "declaration": true,
         "sourceMap": false,

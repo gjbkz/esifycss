@@ -1,8 +1,8 @@
 {
     "compilerOptions": {
-        "target": "es5",
+        "target": "es2015",
         "module": "es6",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "strict": true,
         "declaration": true,
         "sourceMap": true,
@@ -10,6 +10,7 @@
         "noImplicitReturns": true,
         "noUnusedLocals": true,
         "noUnusedParameters": true,
+        "rootDir": "./src",
         "outDir": "./temp",
         "types": []
     },

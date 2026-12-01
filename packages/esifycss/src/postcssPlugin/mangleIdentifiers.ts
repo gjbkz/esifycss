@@ -1,5 +1,5 @@
 import type * as postcss from 'postcss';
-import * as selectorParser from 'postcss-selector-parser';
+import selectorParser = require('postcss-selector-parser');
 import type {EsifyCSSResult, Imports, PluginMangler} from './types';
 import {getMatchedImport} from './getMatchedImport';
 
