@@ -9,7 +9,7 @@
     },
     "devDependencies": {
         "esifycss": "file:../..",
-        "rollup": "4.68.9",
+        "rollup": "4.70.2",
         "typescript": "7.0.2"
     }
 }
