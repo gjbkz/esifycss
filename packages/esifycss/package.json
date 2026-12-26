@@ -34,12 +34,12 @@
     },
     "dependencies": {
         "@hookun/parse-animation-shorthand": "0.1.5",
-        "acorn": "8.19.0",
+        "acorn": "8.19.2",
         "acorn-walk": "8.3.5",
         "chokidar": "6.0.1",
         "commander": "15.1.0",
         "picomatch": "4.0.7",
-        "postcss": "8.5.34",
+        "postcss": "8.5.35",
         "postcss-selector-parser": "7.2.1",
         "vlq": "2.0.4"
     },
