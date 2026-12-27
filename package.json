@@ -20,7 +20,7 @@
         "@types/selenium-webdriver": "4.35.7",
         "browserstack-local": "1.5.17",
         "postcss-scss": "4.0.9",
-        "rollup": "4.70.2",
+        "rollup": "5.2.1",
         "selenium-webdriver": "4.54.0",
         "typescript": "7.0.2",
         "webpack": "5.113.0"
